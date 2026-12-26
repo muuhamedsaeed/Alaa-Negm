@@ -2,11 +2,11 @@
 
 An artist gallery with an administration page. The public site is in `index.html`; `admin.html` and `admin.js` provide the dashboard; `lib/` and `api/` contain the backend. The initial fictional demo is in `content.json` and `images/`.
 
-The unconfigured local preview opens the admin without a password and saves edits on this computer. Once a database is connected, admin accounts and passwords are required. Vercel deployments never use the password-free local mode. Neither a Neon database nor a Vercel project is created by this repository.
+The local website uses a SQLite database on this computer. The local admin opens without a password, as requested.
 
 ## Local preview
 
-Install Node.js 22 or newer, then run:
+Install Node.js 22.13 or newer, then run:
 
 ```sh
 npm install
@@ -15,23 +15,43 @@ npm run dev
 
 Open `http://localhost:4173`. Other devices on the same Wi-Fi can use `http://<computer-wifi-ip>:4173` while the process runs. On Linux, run `ip -4 -brief address` to find the Wi-Fi address. The page refreshes automatically when local files or saved content change. This local preview is available to devices that can reach the computer; use a trusted network.
 
-Open `/admin` to edit the unconfigured local preview without signing in. **Anyone who can reach the preview over the network can edit it while this mode is active.** Local edits are saved in `.preview-content.json`, and uploaded images are saved in `images/uploads/`. These changes remain on this computer until you configure Neon and publish them.
+Open `/admin` to edit the local preview without signing in. **Anyone who can reach the preview over the network can edit it while this mode is active.** Gallery changes are saved in `database/gallery.sqlite`, and uploaded images are saved in `images/uploads/`.
 
 The old `python3 preview.py` command is a static-only preview and cannot run the dashboard or database API. Use `npm run dev` for the full application. If port 4173 is occupied, stop the other preview first or set `PORT` in `.env.local`.
 
-## Connect Neon and set up an admin
+## PostgreSQL database
 
-1. Create a Neon PostgreSQL database and copy its **pooled** connection string into `DATABASE_URL` in a local `.env.local` file. Start with a copy of `.env.example`; do not commit or share `.env.local`.
-2. Set `BETTER_AUTH_SECRET` to a unique, random value of at least 32 characters. Set `BETTER_AUTH_URL` to the exact URL you use for the admin, for example `http://localhost:4173` or your Wi-Fi URL. You can generate a secret locally with `openssl rand -base64 32`.
-3. Run `npm run db:init`. This creates the authentication and website tables and copies your local preview content (or the original demo if you haven't saved any edits) only if the website has no saved content. It does not overwrite existing content.
-4. Run `npm run admin:create` in an interactive terminal. Enter a username and a password of at least 12 characters; the password input is hidden. Repeat to create additional administrators.
-5. Run `npm run dev`, visit `/admin`, and sign in. In **Administrators**, administrators can create more administrators and change their own username or password. Public registration is disabled.
+The PostgreSQL schema is in `database/schema.sql`. It uses separate tables for artworks, small works, filters, exhibitions, interviews, timeline entries, site settings, and artwork relationships. The backend reads and saves those tables whenever `DATABASE_URL` is configured.
 
-The database owns the published content after initialization. Edit the content through `/admin`; editing `content.json` later does not update the database. The dashboard uses revision checks to prevent one administrator from silently overwriting another administrator's changes.
+To connect an empty PostgreSQL database (including Neon), put these settings in the ignored `.env.local` file. Keep the connection string and secret private:
+
+```dotenv
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret-at-least-32-characters
+BETTER_AUTH_URL=http://localhost:4173
+```
+
+Stop the local preview before copying the content, so no edits are made during the migration. Use a direct, non-pooled connection for the initial schema migration. Then run:
+
+```sh
+npm run db:init
+npm run admin:create
+npm run dev
+```
+
+The initialization copies the current SQLite preview content and revision into a new PostgreSQL `gallery` schema, and creates authentication tables. It keeps the SQLite database and uploaded image files unchanged. If a gallery is already initialized, its content is not overwritten. If the target has an older `website_content` table containing data, initialization stops so that existing content is not silently replaced. Back up the target and choose a migration strategy before proceeding.
+
+With PostgreSQL configured, the admin requires an account created by `npm run admin:create`; it is no longer the password-free local preview. Restart the server after changing `.env.local`. Database records contain image paths, not the actual image files. Files in `images/uploads/` must also be preserved and made available to the website host. Connecting a database alone does not publish the website.
+
+## Existing local preview database
+
+Until PostgreSQL is configured, the local preview continues to use the existing SQLite database automatically. Its legacy schema is in `database/sqlite-legacy-schema.sql`. Each item is stored as a JSON record so existing fields are preserved, with relationships stored separately.
+
+On first creation, the database imports the existing `.preview-content.json` if present, or the sample content otherwise. The original preview file is left unchanged as a backup; later edits are saved to SQLite, not back to that file. Once created, the database is the source of truth. The dashboard uses revision checks to prevent silently overwriting another editor's changes. To back up the gallery, keep a copy of the database file and `images/uploads/` while the server is stopped.
 
 ## Image uploads
 
-In password-free local preview, uploads are stored in `images/uploads/`. When a database is configured, create a **public** Vercel Blob store and set `BLOB_READ_WRITE_TOKEN` in `.env.local` and the Vercel project's environment variables. The dashboard accepts JPEG, PNG, or WebP files up to 4 MB. Save the dashboard changes after an upload. Uploaded images are public website assets. Local uploads are included in the static build; keep them in `images/uploads/` when deploying preview content.
+In the local preview, uploads are stored in `images/uploads/`. The dashboard accepts JPEG, PNG, or WebP files up to 4 MB. Save the dashboard changes after an upload. Uploaded images are website assets.
 
 ## Managing the gallery
 
@@ -44,8 +64,3 @@ In password-free local preview, uploads are stored in `images/uploads/`. When a 
 - In **Contact**, enter the full HTTPS URL of your Facebook page or profile. The Facebook link appears on the website once it has been saved.
 - The sample artist, text, events, prices in the original demo data, and AI-generated images are fictional. Replace them before publishing. Prices are not displayed on the website.
 
-## Prepare Vercel later
-
-This project has not been published. When you are ready, create or connect a Vercel project, attach Neon and a public Blob store, and set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `BLOB_READ_WRITE_TOKEN` as environment variables. Set the production auth URL to the actual HTTPS site URL; configure a suitable URL separately for each environment. Initialize the intended database and create admin accounts from a secure local terminal using the same database configuration. Then deploy through Vercel after reviewing the result. `npm run build` prepares the public files and `vercel.json` routes API requests to the backend function.
-
-Keep secrets out of source control. Database access, authentication, and uploads must be tested with the actual provisioned services before going live.

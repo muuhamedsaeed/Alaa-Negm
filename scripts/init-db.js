@@ -1,22 +1,22 @@
 import { getMigrations } from 'better-auth/db/migration';
 import { getAuth, getPool } from '../lib/auth.js';
 import { readPreviewState } from '../lib/preview-store.js';
+import { initializePostgresStore } from '../lib/postgres-store.js';
 
+let pool;
 try {
-  const { runMigrations } = await getMigrations(getAuth().options);
+  if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL to the PostgreSQL database before running db:init.');
+  const auth = getAuth();
+  pool = getPool();
+  const result = await initializePostgresStore(pool, await readPreviewState());
+  const { runMigrations } = await getMigrations(auth.options);
   await runMigrations();
-  const pool = getPool();
-  await pool.query(`CREATE TABLE IF NOT EXISTS website_content (
-    id integer PRIMARY KEY CHECK (id = 1),
-    data jsonb NOT NULL,
-    revision integer NOT NULL DEFAULT 1,
-    updated_at timestamptz NOT NULL DEFAULT now()
-  )`);
-  await pool.query('INSERT INTO website_content (id, data) VALUES (1, $1::jsonb) ON CONFLICT (id) DO NOTHING', [JSON.stringify((await readPreviewState()).content)]);
-  console.log('Database schema ready. Existing website content was preserved.');
-  await pool.end();
+  console.log(result.created
+    ? `PostgreSQL gallery tables created and local content copied (revision ${result.revision}). The SQLite file was kept as a backup.`
+    : `PostgreSQL gallery already initialized (revision ${result.revision}); existing gallery content was preserved.`);
 } catch (error) {
   console.error('Database setup failed:', error.message);
   process.exitCode = 1;
-  try { await getPool().end(); } catch {}
+} finally {
+  if (pool) await pool.end();
 }

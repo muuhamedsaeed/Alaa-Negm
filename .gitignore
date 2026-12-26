@@ -8,5 +8,6 @@ node_modules/
 .codex/
 .preview-content.json
 .preview-content-*.tmp
+/database/*.sqlite*
 public/
 *.log
