@@ -1,0 +1,26 @@
+{
+  "name": "artist-gallery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local server.js",
+    "start": "node --env-file-if-exists=.env.local server.js",
+    "build": "node scripts/build.js",
+    "db:init": "node --env-file-if-exists=.env.local scripts/init-db.js",
+    "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.js",
+    "check": "node --check server.js && node --check lib/app.js && node --check lib/auth.js && node --check admin.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "better-auth": "^1.7.32",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

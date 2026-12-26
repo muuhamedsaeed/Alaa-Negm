@@ -1,0 +1,278 @@
+{
+  "colors": {
+    "bg": "#12100E",
+    "accent": "#E0A458",
+    "text": "#F1E8DA",
+    "panel": "#1E1A16"
+  },
+  "labels": {
+    "home": "Home",
+    "works": "Works",
+    "small": "Small Works",
+    "news": "News & Exhibitions",
+    "bio": "Biography",
+    "tv": "TV Interviews",
+    "press": "Press about the Artist",
+    "contact": "Contact"
+  },
+  "home": {
+    "name": "Mariam Noor",
+    "note": "I paint places as they remain in memory: softened at the edge, bright at the centre.",
+    "portrait": "sample-artist-portrait.png"
+  },
+  "shop": {
+    "currency": "EGP"
+  },
+  "filters": [
+    { "id": "filter-echoes", "name": "Echoes of Place" },
+    { "id": "filter-constructed", "name": "Constructed Light" },
+    { "id": "filter-weather", "name": "Weather Studies" },
+    { "id": "filter-material", "name": "Material Notes" },
+    { "id": "filter-red", "name": "Red" },
+    { "id": "filter-blue", "name": "Blue" },
+    { "id": "filter-warm", "name": "Warm" }
+  ],
+  "works": [
+    {
+      "title": "Midsummer Memory",
+      "meta": "Oil on canvas · 90 × 120 cm · 2026",
+      "desc": "A warm, shifting field of colour inspired by the final light of a long Cairo afternoon.",
+      "img": "sample-midsummer-memory.png",
+      "img2": "",
+      "series": "Echoes of Place",
+      "filters": ["filter-echoes", "filter-red"],
+      "exhibitions": ["exhibition-echoes"],
+      "status": "Available",
+      "price": 32000,
+      "size": "90x120"
+    },
+    {
+      "title": "Tidal Geometry",
+      "meta": "Acrylic and graphite on canvas · 100 × 80 cm · 2026",
+      "desc": "Measured forms loosen into a quiet rhythm, somewhere between an imagined city plan and the sea.",
+      "img": "sample-tidal-geometry.png",
+      "img2": "",
+      "series": "Constructed Light",
+      "filters": ["filter-constructed", "filter-blue"],
+      "exhibitions": [],
+      "status": "Available",
+      "price": 28000,
+      "size": "100x80"
+    },
+    {
+      "title": "Quiet Orchard",
+      "meta": "Oil on canvas · 110 × 80 cm · 2026",
+      "desc": "Layers of green and blush hold the feeling of a garden just after its visitors have gone.",
+      "img": "sample-quiet-orchard.png",
+      "img2": "",
+      "series": "Echoes of Place",
+      "filters": ["filter-echoes", "filter-warm"],
+      "exhibitions": ["exhibition-echoes"],
+      "status": "Reserved",
+      "price": 35000,
+      "size": "110x80"
+    },
+    {
+      "title": "After the Rain",
+      "meta": "Oil and glaze on canvas · 100 × 150 cm · 2025",
+      "desc": "A low horizon opens through a storm of violet and indigo, carrying a small reflection of coral light.",
+      "img": "sample-after-the-rain.png",
+      "img2": "",
+      "series": "Weather Studies",
+      "filters": ["filter-weather", "filter-red"],
+      "exhibitions": [],
+      "status": "Sold",
+      "price": 40000,
+      "size": "100x150"
+    },
+    {
+      "title": "Clay and Sun",
+      "meta": "Oil on raw canvas · 120 × 90 cm · 2025",
+      "desc": "Earthy pigments, dry brushwork, and a single arc of warm yellow balance weight with play.",
+      "img": "sample-clay-and-sun.png",
+      "img2": "",
+      "series": "Material Notes",
+      "filters": ["filter-material", "filter-warm"],
+      "exhibitions": [],
+      "status": "Available",
+      "price": 36000,
+      "size": "120x90"
+    },
+    {
+      "title": "Nocturne in Teal",
+      "meta": "Oil on canvas · 70 × 70 cm · 2026",
+      "desc": "A compact study of night colour, softened with a low band of apricot and charcoal marks.",
+      "img": "sample-nocturne-in-teal.png",
+      "img2": "",
+      "series": "Weather Studies",
+      "filters": ["filter-weather", "filter-blue"],
+      "exhibitions": [],
+      "status": "Available",
+      "price": 19000,
+      "size": "70x70"
+    }
+  ],
+  "small": [
+    {
+      "title": "Petal Study",
+      "meta": "Oil on linen · 25 × 25 cm · 2026",
+      "desc": "A small study in rose, olive, and pale cream.",
+      "img": "sample-quiet-orchard.png",
+      "status": "Available",
+      "price": 4800
+    },
+    {
+      "title": "Blue Interval",
+      "meta": "Acrylic on board · 30 × 30 cm · 2026",
+      "desc": "A compact architectural study in cobalt and chalk.",
+      "img": "sample-tidal-geometry.png",
+      "status": "Available",
+      "price": 5200
+    },
+    {
+      "title": "Ochre Fold",
+      "meta": "Oil on board · 20 × 30 cm · 2025",
+      "desc": "A warm, tactile note from the Material Notes series.",
+      "img": "sample-clay-and-sun.png",
+      "status": "Sold",
+      "price": 4300
+    },
+    {
+      "title": "Window at Dusk",
+      "meta": "Oil on linen · 24 × 24 cm · 2026",
+      "desc": "Deep teal, coral, and the last glow of daylight.",
+      "img": "sample-nocturne-in-teal.png",
+      "status": "Available",
+      "price": 4600
+    },
+    {
+      "title": "Pink Current",
+      "meta": "Oil on board · 30 × 20 cm · 2025",
+      "desc": "A vivid fragment from Midsummer Memory.",
+      "img": "sample-midsummer-memory.png",
+      "status": "Available",
+      "price": 4500
+    },
+    {
+      "title": "Low Horizon",
+      "meta": "Acrylic on board · 20 × 30 cm · 2025",
+      "desc": "A small storm study with a coral horizon.",
+      "img": "sample-after-the-rain.png",
+      "status": "Reserved",
+      "price": 5000
+    },
+    {
+      "title": "Garden Fragment",
+      "meta": "Oil on linen · 25 × 25 cm · 2026",
+      "desc": "Loose green and blush marks, painted from memory.",
+      "img": "sample-quiet-orchard.png",
+      "status": "Available",
+      "price": 4700
+    },
+    {
+      "title": "Night Measure",
+      "meta": "Oil on board · 20 × 20 cm · 2026",
+      "desc": "A concentrated note in teal and graphite.",
+      "img": "sample-nocturne-in-teal.png",
+      "status": "Available",
+      "price": 3900
+    }
+  ],
+  "bio": {
+    "text": "Mariam Noor is a fictional contemporary painter whose work moves between remembered landscapes and abstract constructions. Her paintings begin with observations of light, weather, and built space, then evolve through layering, scraping, and slow colour decisions.\n\nThis is demonstration content for the website: replace the name, images, texts, prices, and dates with the artist’s real material before publishing.",
+    "img": "sample-artist-portrait.png"
+  },
+  "timeline": [
+    {
+      "year": "2026",
+      "text": "Solo presentation: Echoes of Place, Studio 48, Cairo"
+    },
+    {
+      "year": "2025",
+      "text": "Group exhibition: New Colour, Alexandria Contemporary"
+    },
+    {
+      "year": "2024",
+      "text": "Artist residency: Mediterranean Material Lab, Valletta"
+    }
+  ],
+  "tv": [
+    {
+      "title": "Inside the Studio with Mariam Noor",
+      "channel": "Arts Window · Studio Visit",
+      "date": "May 2026",
+      "url": ""
+    },
+    {
+      "title": "Painting Memory Through Colour",
+      "channel": "Culture Tonight · Interview",
+      "date": "November 2025",
+      "url": ""
+    },
+    {
+      "title": "Five Minutes with Mariam Noor",
+      "channel": "Cairo Creatives · Portrait",
+      "date": "March 2025",
+      "url": ""
+    }
+  ],
+  "press": [
+    {
+      "outlet": "The Art Review",
+      "title": "Where colour holds a memory of place",
+      "date": "June 2026",
+      "url": ""
+    },
+    {
+      "outlet": "Canvas Middle East",
+      "title": "Mariam Noor’s measured, luminous abstractions",
+      "date": "December 2025",
+      "url": ""
+    },
+    {
+      "outlet": "Cairo Culture Notes",
+      "title": "The material poetry of a new colourist",
+      "date": "September 2025",
+      "url": ""
+    },
+    {
+      "outlet": "Studio Journal",
+      "title": "A conversation on weather, rhythm, and raw canvas",
+      "date": "April 2025",
+      "url": ""
+    }
+  ],
+  "news": [
+    {
+      "id": "exhibition-echoes",
+      "title": "Echoes of Place",
+      "date": "12 September – 5 October 2026",
+      "place": "Studio 48 · Cairo",
+      "text": "A solo presentation of new large-scale paintings and small studies.",
+      "url": ""
+    },
+    {
+      "id": "exhibition-open-studio",
+      "title": "Open Studio Weekend",
+      "date": "21–22 June 2026",
+      "place": "Zamalek · Cairo",
+      "text": "View works in progress, sketches, and selected available paintings.",
+      "url": ""
+    },
+    {
+      "id": "exhibition-new-colour",
+      "title": "New Colour",
+      "date": "15 November – 20 December 2025",
+      "place": "Alexandria Contemporary · Alexandria",
+      "text": "Group exhibition featuring artists working with paint, surface, and memory.",
+      "url": ""
+    }
+  ],
+  "contact": {
+    "text": "For acquisitions, commissions, studio visits, or press enquiries, please get in touch.",
+    "email": "studio@example.com",
+    "phone": "WhatsApp details coming soon",
+    "instagram": "mariamnoor.demo",
+    "facebook": ""
+  }
+}

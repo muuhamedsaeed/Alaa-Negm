@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+.aws
+.agents/
+.codex/
+.preview-content.json
+.preview-content-*.tmp
+public/
+*.log
