@@ -17,7 +17,7 @@ Open `http://localhost:4173`. Other devices on the same Wi-Fi can use `http://<c
 
 Open `/admin` to edit the local preview without signing in. **Anyone who can reach the preview over the network can edit it while this mode is active.** Gallery changes are saved in `database/gallery.sqlite`, and uploaded images are saved in `images/uploads/`.
 
-The old `python3 preview.py` command is a static-only preview and cannot run the dashboard or database API. Use `npm run dev` for the full application. If port 4173 is occupied, stop the other preview first or set `PORT` in `.env.local`.
+If port 4173 is occupied, stop the other preview first or set `PORT` in `.env.local`.
 
 ## PostgreSQL database
 
@@ -41,7 +41,9 @@ npm run dev
 
 The initialization copies the current SQLite preview content and revision into a new PostgreSQL `gallery` schema, and creates authentication tables. It keeps the SQLite database and uploaded image files unchanged. If a gallery is already initialized, its content is not overwritten. If the target has an older `website_content` table containing data, initialization stops so that existing content is not silently replaced. Back up the target and choose a migration strategy before proceeding.
 
-With PostgreSQL configured, the admin requires an account created by `npm run admin:create`; it is no longer the password-free local preview. Restart the server after changing `.env.local`. Database records contain image paths, not the actual image files. Files in `images/uploads/` must also be preserved and made available to the website host. Connecting a database alone does not publish the website.
+With PostgreSQL configured, the admin requires an account created by `npm run admin:create`; it is no longer the password-free local preview. Restart the server after changing `.env.local`. New uploads are stored in PostgreSQL. Existing files in `images/uploads/` must still be preserved and made available to the website host. Connecting a database alone does not publish the website.
+
+For an existing PostgreSQL gallery created before database-backed images, use a direct, non-pooled connection and run `npm run db:migrate-images` once before deploying the updated application. The migration adds an image table without changing existing content.
 
 ## Existing local preview database
 
@@ -51,7 +53,7 @@ On first creation, the database imports the existing `.preview-content.json` if 
 
 ## Image uploads
 
-In the local preview, uploads are stored in `images/uploads/`. The dashboard accepts JPEG, PNG, or WebP files up to 4 MB. Save the dashboard changes after an upload. Uploaded images are website assets.
+With PostgreSQL configured, newly uploaded images are stored in the database and served by the website. In the SQLite-only local preview, uploads are stored in `images/uploads/`. The dashboard accepts JPEG, PNG, or WebP files up to 4 MB. Save the dashboard changes after an upload; an image uploaded without saving remains in storage. Existing file and external image URLs continue to work.
 
 ## Managing the gallery
 
