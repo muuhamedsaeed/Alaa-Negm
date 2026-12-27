@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.TEST_BASE_URL;
-const username = process.env.TEST_ADMIN_USERNAME;
+const username = `test-editor-${Date.now()}`;
 const password = process.env.TEST_ADMIN_PASSWORD;
 const filterName = `Test collection ${Date.now()}`;
-if (!base || !username || !password || !process.env.CHROMIUM_PATH) throw new Error('Set TEST_BASE_URL, TEST_ADMIN_USERNAME, TEST_ADMIN_PASSWORD, and CHROMIUM_PATH for a disposable test environment.');
+if (!base || !password || !process.env.CHROMIUM_PATH) throw new Error('Set TEST_BASE_URL, TEST_ADMIN_PASSWORD, and CHROMIUM_PATH for a disposable test environment.');
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox'] });
 try {
@@ -30,9 +30,12 @@ try {
   await page.getByRole('button', { name: 'Close' }).click();
 
   await page.goto(`${base}/admin`);
+  await page.getByRole('button', { name: 'New here? Create an account' }).click();
+  await page.getByPlaceholder('Your name').fill('Test Editor');
+  await page.getByPlaceholder('Email address').fill(`${username}@example.test`);
   await page.getByPlaceholder('Username').fill(username);
   await page.getByPlaceholder('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Create account' }).click();
   await page.getByRole('heading', { name: 'Alaa Negm' }).waitFor();
   await page.getByText(`Signed in as ${username}`).waitFor();
   await page.getByRole('button', { name: 'Filters', exact: true }).click();

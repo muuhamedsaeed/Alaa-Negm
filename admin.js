@@ -45,23 +45,34 @@ async function api(url, options = {}) {
   return data;
 }
 
-function login(message = '') {
-  const username = el('input', { autocomplete: 'username', required: '', placeholder: 'Username' });
-  const password = el('input', { type: 'password', autocomplete: 'current-password', required: '', placeholder: 'Password' });
+function login(message = '', mode = 'signin') {
+  const signingUp = mode === 'signup';
+  const name = signingUp ? el('input', { autocomplete: 'name', required: '', placeholder: 'Your name' }) : null;
+  const email = signingUp ? el('input', { type: 'email', autocomplete: 'email', required: '', placeholder: 'Email address' }) : null;
+  const username = el('input', { autocomplete: 'username', required: '', minlength: signingUp ? '3' : null, maxlength: signingUp ? '30' : null, pattern: signingUp ? '[a-zA-Z0-9_.-]+' : null, placeholder: 'Username' });
+  const password = el('input', { type: 'password', autocomplete: signingUp ? 'new-password' : 'current-password', required: '', minlength: signingUp ? '12' : null, maxlength: signingUp ? '128' : null, placeholder: signingUp ? 'At least 12 characters' : 'Password' });
   const feedback = el('p', { class: 'notice', text: message, role: 'status' });
-  const submit = el('button', { type: 'submit', text: 'Sign in' });
+  const submit = el('button', { type: 'submit', text: signingUp ? 'Create account' : 'Sign in' });
   const form = el('form', { class: 'panel', onsubmit: async (event) => {
-    event.preventDefault(); submit.disabled = true; feedback.textContent = 'Signing in…';
+    event.preventDefault(); submit.disabled = true; feedback.textContent = signingUp ? 'Creating account…' : 'Signing in…';
     try {
-      await api('/api/auth/sign-in/username', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username.value.trim(), password: password.value }) });
+      const endpoint = signingUp ? '/api/auth/sign-up/email' : '/api/auth/sign-in/username';
+      const body = signingUp
+        ? { name: name.value.trim(), email: email.value.trim(), username: username.value.trim(), password: password.value }
+        : { username: username.value.trim(), password: password.value };
+      await api(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       await loadDashboard();
     } catch (error) { feedback.textContent = error.message; submit.disabled = false; }
   } },
+  ...(signingUp ? [el('label', { class: 'field' }, 'Name', name), el('label', { class: 'field' }, 'Email', email)] : []),
   el('label', { class: 'field' }, 'Username', username),
-  el('label', { class: 'field' }, 'Password', password), submit, feedback);
+  el('label', { class: 'field' }, 'Password', password), submit, feedback,
+  el('button', { type: 'button', class: 'secondary', text: signingUp ? 'Already registered? Sign in' : 'New here? Create an account', onclick: () => login('', signingUp ? 'signin' : 'signup') }));
   root.replaceChildren(el('div', { class: 'shell' }, el('div', { class: 'login' },
     el('p', { class: 'subtle', text: 'ALAA NEGM' }), el('h1', { text: 'Alaa Negm' }),
-    el('p', { class: 'subtle', text: 'Sign in to manage the gallery.' }), form, el('a', { href: '/', text: '← Back to website' }))));
+    el('p', { class: 'subtle', text: signingUp ? 'Create an account to edit and publish the shared gallery.' : 'Sign in to manage the gallery.' }),
+    signingUp ? el('p', { class: 'notice', text: 'Anyone can register. Every account can change and publish content on the public website.' }) : null,
+    form, el('a', { href: '/', text: '← Back to website' }))));
 }
 
 async function loadDashboard() {
@@ -156,7 +167,7 @@ function renderEditor() {
         await api('/api/auth/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword: oldPassword.value, newPassword: newPassword.value, revokeOtherSessions: true }) });
         oldPassword.value = ''; newPassword.value = ''; passwordFeedback.textContent = 'Password updated.';
       } catch (error) { passwordFeedback.textContent = error.message; }
-    } }, el('h3', { text: 'Change your password' }), el('p', { class: 'subtle', text: 'This is the only account allowed to manage the website.' }), el('label', { class: 'field' }, 'Current password', oldPassword), el('label', { class: 'field' }, 'New password', newPassword), el('div', { class: 'actions' }, el('button', { type: 'submit', text: 'Update password' })), passwordFeedback)];
+    } }, el('h3', { text: 'Change your password' }), el('p', { class: 'subtle', text: 'All registered accounts can edit and publish changes to the shared public gallery.' }), el('label', { class: 'field' }, 'Current password', oldPassword), el('label', { class: 'field' }, 'New password', newPassword), el('div', { class: 'actions' }, el('button', { type: 'submit', text: 'Update password' })), passwordFeedback)];
   }
   const value = content[active];
   const list = Array.isArray(value);
@@ -212,4 +223,4 @@ function draw() {
       el('main', {}, renderEditor()))));
 }
 
-loadDashboard().catch((error) => login(error.message.includes('administrator') ? '' : error.message));
+loadDashboard().catch((error) => login(error.message));
