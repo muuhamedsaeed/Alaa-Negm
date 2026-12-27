@@ -17,6 +17,7 @@ try {
   await page.route('https://player.vimeo.com/**', (route) => route.abort());
   await page.goto(base);
   await page.getByRole('heading', { name: 'Mariam Noor' }).waitFor();
+  await page.getByRole('link', { name: 'Alaa Negm', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Menu' }).click();
   assert.equal(await page.locator('#mn').evaluate((nav) => nav.getBoundingClientRect().width < innerWidth), true);
   await page.getByRole('link', { name: /News & Exhibitions/ }).first().click();
@@ -32,6 +33,7 @@ try {
   await page.getByPlaceholder('Username').fill(username);
   await page.getByPlaceholder('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('heading', { name: 'Alaa Negm' }).waitFor();
   await page.getByText(`Signed in as ${username}`).waitFor();
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByRole('button', { name: '+ Add Filter' }).click();

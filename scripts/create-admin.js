@@ -5,9 +5,11 @@ import { getAuth, getPool } from '../lib/auth.js';
 const rl = readline.createInterface({ input: stdin, output: stdout });
 try {
   if (!stdin.isTTY) throw new Error('Run this command in an interactive terminal.');
-  const name = (await rl.question('Admin username: ')).trim();
+  const name = process.env.ADMIN_USERNAME?.trim();
+  if (!name) throw new Error('Set ADMIN_USERNAME to the one username allowed to access the admin page.');
   if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(name)) throw new Error('Use 3–30 letters, numbers, underscores, periods, or hyphens.');
   rl.close();
+  console.log(`Creating the single admin account for ${name}.`);
   stdout.write('Password (at least 12 characters): ');
   stdin.setRawMode(true);
   stdin.resume();

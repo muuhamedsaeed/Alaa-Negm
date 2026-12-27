@@ -145,8 +145,21 @@ const PAGES=['bio','works','small','news','tv','contact'];
 let C=clone(DEF),draft=null,tab='home',db=null,assets=null,canEdit=false,status='',sel=null,lf=null;
 function merge(s){const r=clone(DEF);for(const k in DEF){if(s&&s[k]!==undefined){r[k]=Array.isArray(DEF[k])?(Array.isArray(s[k])?clone(s[k]):r[k]):{...DEF[k],...clone(s[k])}}}return r}
 function h(t,a,...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n==='class')e.className=v;else if(n==='text')e.textContent=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else e.setAttribute(n,v)}k.flat().forEach(c=>{if(c!=null)e.append(c)});return e}
-const img=(id,c)=>id?h('img',{src:src(id),alt:'',class:c||''}):h('div',{class:'ph',text:'[Image]'});
 const src=id=>/^(https?:)?\/\/|^\//.test(id)?id:'images/'+id;
+const optimizedSamples=new Set(['sample-after-the-rain.png','sample-artist-portrait.png','sample-clay-and-sun.png','sample-midsummer-memory.png','sample-nocturne-in-teal.png','sample-quiet-orchard.png','sample-tidal-geometry.png']);
+function img(id,c,options={}){
+  if(!id)return h('div',{class:'ph',text:'[Image]'});
+  const attrs={loading:options.eager?'eager':'lazy',decoding:'async',alt:'',class:c||''};
+  if(options.eager)attrs.fetchpriority='high';
+  if(optimizedSamples.has(id)){
+    const base='/images/optimized/v1/'+id.slice(0,-4);
+    attrs.sizes=options.sizes||'(max-width: 700px) 90vw, 380px';
+    attrs.srcset=base+'-480.webp 480w, '+base+'-960.webp 960w';
+    attrs.onerror=e=>{const image=e.currentTarget;if(image.dataset.fallback)return;image.dataset.fallback='1';image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=src(id)};
+    attrs.src=base+'-480.webp';
+  }else attrs.src=src(id);
+  return h('img',attrs);
+}
 const safe=u=>/^https:\/\//.test(u||'')?u:null;
 const facebookLink=value=>{try{const u=new URL(value);return u.protocol==='https:'&&(u.hostname==='facebook.com'||u.hostname.endsWith('.facebook.com'))?u.href:null}catch{return null}};
 const link=(u,t)=>safe(u)?h('a',{href:u,target:'_blank',rel:'noopener',class:'btn alt',text:t}):null;
@@ -156,11 +169,11 @@ function theme(){const c=(draft&&route()==='admin'?draft:C).colors;for(const k i
 function menu(on){document.getElementById('mn').classList.toggle('on',on);const b=document.getElementById('mb');b.textContent=on?'Close':'Menu';b.setAttribute('aria-expanded',on)}
 function frame(){theme();document.getElementById('brand').textContent=C.home.name;document.title=C.home.name;
 document.getElementById('mn').replaceChildren(...['home',...PAGES].map((p,i)=>h('a',{href:'#'+p,class:'lk'},h('small',{text:ix(i)}),h('span',{text:C.labels[p]}))));
-document.getElementById('foot').replaceChildren(h('span',{text:'© '+C.home.name}),h('a',{href:'/admin',text:'Admin'}))}
+document.getElementById('foot').replaceChildren(h('span',{text:'© '+C.home.name}),h('a',{href:'/admin',text:'Alaa Negm'}))}
 function pageHome(){const w=[...C.works.map((work,index)=>({work,index,kind:'works'})).filter(({work,index})=>work.showOnHome===true||(work.showOnHome===undefined&&index<8)),...C.small.map((work,index)=>({work,index,kind:'small'})).filter(({work})=>work.showOnHome===true)],t=[...w,...w];
 return h('div',{},h('section',{class:'hero'},h('div',{},h('h1',{text:C.home.name,dir:'auto'}),h('p',{class:'note',text:C.home.note,dir:'auto'}),h('a',{class:'btn',href:'#works',text:C.labels.works+' →'})),
-C.home.portrait?img(C.home.portrait,'portrait'):h('div',{class:'portrait',text:'[Artist portrait]'})),
-w.length?h('div',{class:'mq'},h('div',{},t.map(({work,index,kind})=>h('a',{href:'#'+kind,class:'t','aria-label':work.title,onclick:e=>{e.preventDefault();show(kind,index)}},img(work.img))))):null,
+C.home.portrait?img(C.home.portrait,'portrait',{eager:true,sizes:'(max-width: 800px) 300px, 440px'}):h('div',{class:'portrait',text:'[Artist portrait]'})),
+w.length?h('div',{class:'mq'},h('div',{},t.map(({work,index,kind})=>h('a',{href:'#'+kind,class:'t','aria-label':work.title,onclick:e=>{e.preventDefault();show(kind,index)}},img(work.img,'',{sizes:'200px'}))))):null,
 h('div',{class:'pg'},PAGES.map((p,i)=>h('a',{href:'#'+p,class:'lk rv'},h('small',{text:ix(i+1)}),h('span',{text:C.labels[p]})))))}
 const title=p=>h('h1',{class:'pt',text:C.labels[p]});
 const cards=(a,c,k,idx)=>h('div',{class:c},a.map((w,i)=>h('div',{class:'card clk rv',style:'--d:'+Math.min(i,8)*.07+'s',tabindex:'0',role:'button','aria-label':w.title,onclick:()=>show(k,idx?idx[i]:i),onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(k,idx?idx[i]:i)}}},h('div',{class:'zoom'},img(w.img)),h('b',{text:w.title,dir:'auto'}),h('span',{text:w.meta,dir:'auto'}),w.status?h('span',{class:'stt '+stc(w),text:w.status}):null)));

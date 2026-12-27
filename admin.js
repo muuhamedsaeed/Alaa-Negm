@@ -1,10 +1,10 @@
 const root = document.getElementById('app');
-let content, revision, active = 'dashboard', currentUser = '', notice = '', previewMode = false;
+let content, revision, active = 'dashboard', currentUser = '', notice = '';
 
 const sections = [
   ['dashboard', 'Dashboard'], ['home', 'Home'], ['works', 'Works'], ['small', 'Small works'], ['filters', 'Filters'],
   ['news', 'Exhibitions'], ['bio', 'Biography'], ['timeline', 'Timeline'],
-  ['tv', 'TV interviews'], ['contact', 'Contact'], ['labels', 'Menu labels'], ['colors', 'Colours'], ['admins', 'Administrators'],
+  ['tv', 'TV interviews'], ['contact', 'Contact'], ['labels', 'Menu labels'], ['colors', 'Colours'], ['account', 'Account'],
 ];
 const artworkFields = [
   ['title', 'Title'], ['meta', 'Details (medium, size, year)'], ['desc', 'Description', 'textarea'],
@@ -60,7 +60,7 @@ function login(message = '') {
   el('label', { class: 'field' }, 'Username', username),
   el('label', { class: 'field' }, 'Password', password), submit, feedback);
   root.replaceChildren(el('div', { class: 'shell' }, el('div', { class: 'login' },
-    el('p', { class: 'subtle', text: 'ARTIST WEBSITE' }), el('h1', { text: 'Studio admin' }),
+    el('p', { class: 'subtle', text: 'ALAA NEGM' }), el('h1', { text: 'Alaa Negm' }),
     el('p', { class: 'subtle', text: 'Sign in to manage the gallery.' }), form, el('a', { href: '/', text: '← Back to website' }))));
 }
 
@@ -68,7 +68,7 @@ async function loadDashboard() {
   const session = await api('/api/admin/session');
   const data = await api('/api/content');
   if (data.demo) throw new Error('The database has not been configured yet.');
-  previewMode = Boolean(session.preview); currentUser = session.username || session.name; content = data.content; revision = data.revision;
+  currentUser = session.username || session.name; content = data.content; revision = data.revision;
   content.works.forEach((work, index) => { if (work.showOnHome === undefined) work.showOnHome = index < 8; });
   notice = ''; draw();
 }
@@ -146,40 +146,17 @@ function renderEditor() {
           el('span', { class: 'dashboard-card-description', text: description }),
           el('span', { class: 'dashboard-card-action', text: 'Manage →' }))))];
   }
-  if (active === 'admins') {
-    if (previewMode) return [heading, el('p', { class: 'panel', text: 'Administrator accounts are available after the database is configured. This local preview does not require a password.' })];
-    const user = el('input', { autocomplete: 'off', required: '', minlength: '3', maxlength: '30' });
-    const pass = el('input', { type: 'password', autocomplete: 'new-password', required: '', minlength: '12', maxlength: '128' });
-    const feedback = el('p', { class: 'notice', role: 'status' });
+  if (active === 'account') {
     const oldPassword = el('input', { type: 'password', autocomplete: 'current-password', required: '' });
     const newPassword = el('input', { type: 'password', autocomplete: 'new-password', required: '', minlength: '12', maxlength: '128' });
     const passwordFeedback = el('p', { class: 'notice', role: 'status' });
-    const newUsername = el('input', { autocomplete: 'username', required: '', minlength: '3', maxlength: '30', pattern: '[A-Za-z0-9_.-]+' });
-    const usernameFeedback = el('p', { class: 'notice', role: 'status' });
     return [heading, el('form', { class: 'panel', onsubmit: async (event) => {
-      event.preventDefault(); feedback.textContent = 'Creating…';
-      try { await api('/api/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user.value.trim(), password: pass.value }) }); user.value = ''; pass.value = ''; feedback.textContent = 'Administrator created.'; }
-      catch (error) { feedback.textContent = error.message; }
-    } }, el('h3', { text: 'Add an administrator' }), el('p', { class: 'subtle', text: 'Each administrator has their own username and password.' }),
-    el('label', { class: 'field' }, 'Username', user), el('label', { class: 'field' }, 'Password (at least 12 characters)', pass),
-    el('div', { class: 'actions' }, el('button', { type: 'submit', text: 'Create administrator' })), feedback),
-    el('form', { class: 'panel', onsubmit: async (event) => {
-      event.preventDefault(); usernameFeedback.textContent = 'Updating…';
-      try {
-        const name = newUsername.value.trim();
-        await api('/api/auth/update-user', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: name }) });
-        currentUser = name.toLowerCase(); newUsername.value = '';
-        root.querySelector('header p').textContent = `Signed in as ${currentUser}`;
-        usernameFeedback.textContent = 'Username updated. Use the new username the next time you sign in.';
-      } catch (error) { usernameFeedback.textContent = error.message; }
-    } }, el('h3', { text: 'Change your username' }), el('p', { class: 'subtle', text: 'Use 3–30 letters, numbers, dots, underscores or hyphens.' }), el('label', { class: 'field' }, 'New username', newUsername), el('div', { class: 'actions' }, el('button', { type: 'submit', text: 'Update username' })), usernameFeedback),
-    el('form', { class: 'panel', onsubmit: async (event) => {
       event.preventDefault(); passwordFeedback.textContent = 'Updating…';
       try {
         await api('/api/auth/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword: oldPassword.value, newPassword: newPassword.value, revokeOtherSessions: true }) });
         oldPassword.value = ''; newPassword.value = ''; passwordFeedback.textContent = 'Password updated.';
       } catch (error) { passwordFeedback.textContent = error.message; }
-    } }, el('h3', { text: 'Change your password' }), el('label', { class: 'field' }, 'Current password', oldPassword), el('label', { class: 'field' }, 'New password', newPassword), el('div', { class: 'actions' }, el('button', { type: 'submit', text: 'Update password' })), passwordFeedback)];
+    } }, el('h3', { text: 'Change your password' }), el('p', { class: 'subtle', text: 'This is the only account allowed to manage the website.' }), el('label', { class: 'field' }, 'Current password', oldPassword), el('label', { class: 'field' }, 'New password', newPassword), el('div', { class: 'actions' }, el('button', { type: 'submit', text: 'Update password' })), passwordFeedback)];
   }
   const value = content[active];
   const list = Array.isArray(value);
@@ -223,13 +200,13 @@ function draw() {
     save.disabled = true; message.textContent = 'Saving…';
     try {
       const result = await api('/api/admin/content', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, revision }) });
-      revision = result.revision; notice = previewMode ? 'Changes saved to the local preview.' : 'Changes saved and published.'; message.textContent = notice;
+      revision = result.revision; notice = 'Changes saved and published.'; message.textContent = notice;
     } catch (error) { notice = error.message; message.textContent = notice; } finally { save.disabled = false; }
   } });
   root.replaceChildren(el('div', { class: 'shell' },
-    el('header', {}, el('div', {}, el('h1', { text: 'Studio admin' }), el('p', { text: previewMode ? 'Local preview · No password required' : `Signed in as ${currentUser}` })),
+    el('header', {}, el('div', {}, el('h1', { text: 'Alaa Negm' }), el('p', { text: `Signed in as ${currentUser}` })),
       el('div', { class: 'top-actions' }, el('a', { href: '/', target: '_blank', rel: 'noopener', text: 'View website ↗' }), save,
-        previewMode ? null : el('button', { class: 'secondary', text: 'Sign out', onclick: async () => { try { await api('/api/auth/sign-out', { method: 'POST' }); } finally { login(); } } }))),
+        el('button', { class: 'secondary', text: 'Sign out', onclick: async () => { try { await api('/api/auth/sign-out', { method: 'POST' }); } finally { login(); } } }))),
     message,
     el('div', { class: 'layout' }, el('nav', { class: 'nav', 'aria-label': 'Admin sections' }, sections.map(([key, label]) => el('button', { type: 'button', class: key === active ? 'active' : '', text: label, onclick: () => { active = key; notice = ''; draw(); } }))),
       el('main', {}, renderEditor()))));

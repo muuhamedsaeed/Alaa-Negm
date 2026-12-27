@@ -2,7 +2,7 @@
 
 An artist gallery with an administration page. The public site is in `index.html`; `admin.html` and `admin.js` provide the dashboard; `lib/` and `api/` contain the backend. The initial fictional demo is in `content.json` and `images/`.
 
-The local website uses a SQLite database on this computer. The local admin opens without a password, as requested.
+The local website uses a SQLite database on this computer. A local preview without PostgreSQL is read-only; admin editing requires the protected PostgreSQL-backed login.
 
 ## Local preview
 
@@ -15,7 +15,7 @@ npm run dev
 
 Open `http://localhost:4173`. Other devices on the same Wi-Fi can use `http://<computer-wifi-ip>:4173` while the process runs. On Linux, run `ip -4 -brief address` to find the Wi-Fi address. The page refreshes automatically when local files or saved content change. This local preview is available to devices that can reach the computer; use a trusted network.
 
-Open `/admin` to edit the local preview without signing in. **Anyone who can reach the preview over the network can edit it while this mode is active.** Gallery changes are saved in `database/gallery.sqlite`, and uploaded images are saved in `images/uploads/`.
+Gallery changes in the local SQLite preview are saved in `database/gallery.sqlite`, and uploaded images are saved in `images/uploads/`. Admin APIs do not allow passwordless editing. To edit the site, configure PostgreSQL and the single admin username as described below.
 
 If port 4173 is occupied, stop the other preview first or set `PORT` in `.env.local`.
 
@@ -28,6 +28,7 @@ To connect an empty PostgreSQL database (including Neon), put these settings in 
 ```dotenv
 DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
 BETTER_AUTH_SECRET=replace-with-a-long-random-secret-at-least-32-characters
+ADMIN_USERNAME=your-one-admin-username
 BETTER_AUTH_URL=http://localhost:4173
 ```
 
@@ -41,7 +42,7 @@ npm run dev
 
 The initialization copies the current SQLite preview content and revision into a new PostgreSQL `gallery` schema, and creates authentication tables. It keeps the SQLite database and uploaded image files unchanged. If a gallery is already initialized, its content is not overwritten. If the target has an older `website_content` table containing data, initialization stops so that existing content is not silently replaced. Back up the target and choose a migration strategy before proceeding.
 
-With PostgreSQL configured, the admin requires an account created by `npm run admin:create`; it is no longer the password-free local preview. Restart the server after changing `.env.local`. New uploads are stored in PostgreSQL. Existing files in `images/uploads/` must still be preserved and made available to the website host. Connecting a database alone does not publish the website.
+Set `ADMIN_USERNAME` to the one username that should be able to sign in. Existing users with other usernames will not be allowed into the admin, even if they have an administrator role. Public sign-up and admin account-management APIs are disabled. For a new account, run `npm run admin:create`; it creates only the configured username. For an existing account, use its current username and do not rerun account creation. Restart the server after changing `.env.local`. New uploads are stored in PostgreSQL. Existing files in `images/uploads/` must still be preserved and made available to the website host. Connecting a database alone does not publish the website.
 
 For an existing PostgreSQL gallery created before database-backed images, use a direct, non-pooled connection and run `npm run db:migrate-images` once before deploying the updated application. The migration adds an image table without changing existing content.
 
